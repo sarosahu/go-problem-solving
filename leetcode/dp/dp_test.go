@@ -521,3 +521,224 @@ func TestUniquePathsWithObstacles(t *testing.T) {
 		})
 	}
 }
+
+func TestMinCostClimbingStairs(t *testing.T) {
+	tests := []struct {
+		name     string
+		cost     []int
+		expected int
+	}{
+		{
+			name:     "Standard short array",
+			cost:     []int{10, 15, 20},
+			expected: 15, // Start at 15, climb 2 steps to the top.
+		},
+		{
+			name:     "Longer alternating sequence",
+			cost:     []int{1, 100, 1, 1, 1, 100, 1, 1, 100, 1},
+			expected: 6, // Step on all the 1s, skip the 100s.
+		},
+		{
+			name:     "Flat costs",
+			cost:     []int{0, 0, 0, 0},
+			expected: 0,
+		},
+		{
+			name:     "Strictly increasing costs",
+			cost:     []int{1, 2, 3, 4, 5},
+			expected: 6, // Pointers: index 0 (1) -> index 2 (3) -> index 4 (5 is skipped) = 1 + 3 + 2 = 6
+		},
+		{
+			name:     "Strictly decreasing costs",
+			cost:     []int{5, 4, 3, 2, 1},
+			expected: 6,
+		},
+		{
+			name:     "Minimum constraints (2 steps)",
+			cost:     []int{10, 20},
+			expected: 10, // Start at 10, jump straight to the top.
+		},
+		{
+			name:     "Empty array safety check",
+			cost:     []int{},
+			expected: 0,
+		},
+		{
+			name:     "Single step safety check",
+			cost:     []int{5},
+			expected: 0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := minCostClimbingStairs(tt.cost)
+			if actual != tt.expected {
+				t.Errorf("minCostClimbingStairs(%v) = %d; want %d", tt.cost, actual, tt.expected)
+			}
+		})
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := minCostR(tt.cost)
+			if actual != tt.expected {
+				t.Errorf("minCostClimbingStairs(%v) = %d; want %d", tt.cost, actual, tt.expected)
+			}
+		})
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := minCostR2(tt.cost)
+			if actual != tt.expected {
+				t.Errorf("minCostClimbingStairs(%v) = %d; want %d", tt.cost, actual, tt.expected)
+			}
+		})
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := minCostI(tt.cost)
+			if actual != tt.expected {
+				t.Errorf("minCostClimbingStairs(%v) = %d; want %d", tt.cost, actual, tt.expected)
+			}
+		})
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := minCostI2(tt.cost)
+			if actual != tt.expected {
+				t.Errorf("minCostClimbingStairs(%v) = %d; want %d", tt.cost, actual, tt.expected)
+			}
+		})
+	}
+}
+
+func TestCanCrossUsing2DArray(t *testing.T) {
+	tests := []struct {
+		name     string
+		stones   []int
+		expected bool
+	}{
+		{
+			name:     "Standard reachable path (LeetCode Example 1)",
+			stones:   []int{0, 1, 3, 5, 6, 8, 12, 17},
+			expected: true,
+		},
+		{
+			name:     "Gap too wide near the end (LeetCode Example 2)",
+			stones:   []int{0, 1, 2, 3, 4, 8, 9, 11},
+			expected: false,
+		},
+		{
+			name:     "Minimum stones - reachable",
+			stones:   []int{0, 1},
+			expected: true,
+		},
+		{
+			name:     "Minimum stones - first jump must be 1 (unreachable)",
+			stones:   []int{0, 2},
+			expected: false,
+		},
+		{
+			name:     "Step down jump size (k - 1) required",
+			stones:   []int{0, 1, 3, 6, 10, 13, 15, 16},
+			expected: true,
+		},
+		{
+			name:     "Requires skipping intermediate stones",
+			stones:   []int{0, 1, 2, 3, 6, 10, 15},
+			expected: true,
+		},
+		{
+			name:     "Large stone positions within valid jump progression",
+			stones:   []int{0, 1, 3, 6, 10, 15, 21, 28, 36, 45},
+			expected: true,
+		},
+		{
+			name:     "Unreachable due to 0-unit jump restriction",
+			stones:   []int{0, 1, 1},
+			expected: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := canCrossUsing2DArrayO(tc.stones)
+			//got := canCrossUsingHashTable(tc.stones)
+			if got != tc.expected {
+				t.Errorf("canCrossUsing2DArray(%v) = %v; want %v", tc.stones, got, tc.expected)
+			}
+		})
+	}
+}
+
+func TestMinCut(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected int
+	}{
+		{
+			name:     "Standard example",
+			input:    "aab",
+			expected: 1, // ["aa", "b"]
+		},
+		{
+			name:     "Single character",
+			input:    "a",
+			expected: 0, // ["a"]
+		},
+		{
+			name:     "Two different characters",
+			input:    "ab",
+			expected: 1, // ["a", "b"]
+		},
+		{
+			name:     "Already a palindrome (odd length)",
+			input:    "racecar",
+			expected: 0, // ["racecar"]
+		},
+		{
+			name:     "Already a palindrome (even length)",
+			input:    "abba",
+			expected: 0, // ["abba"]
+		},
+		{
+			name:     "All unique characters (worst case)",
+			input:    "abcd",
+			expected: 3, // ["a", "b", "c", "d"]
+		},
+		{
+			name:     "Multiple overlapping palindromes",
+			input:    "abacaba",
+			expected: 0, // ["abacaba"]
+		},
+		{
+			name:     "Complex split",
+			input:    "cdd",
+			expected: 1, // ["c", "dd"]
+		},
+		{
+			name:     "Longer mixed string",
+			input:    "aabbc",
+			expected: 2, // ["aa", "bb", "c"]
+		},
+		{
+			name:     "Another Longer mixed string",
+			input:    "121338118",
+			expected: 2, // ["aa", "bb", "c"]
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := minCutDPR(tc.input); got != tc.expected {
+				t.Errorf("minCut(%q) = %d; want %d", tc.input, got, tc.expected)
+			}
+			if got := minCutDPI(tc.input); got != tc.expected {
+				t.Errorf("minCutDPI(%q) = %d; want %d", tc.input, got, tc.expected)
+			}
+		})
+	}
+}
+
+

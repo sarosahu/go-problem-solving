@@ -5,7 +5,7 @@ func PreorderTraversal(root *TreeNode) []int {
     if root == nil {
         return ans
     }
-    stack := &Stack[*TreeNode]{}
+    stack := Stack[*TreeNode]{}
     stack.Push(root)
     for !stack.IsEmpty() {
         curr, _ := stack.Pop()

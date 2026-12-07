@@ -732,3 +732,57 @@ func TestGetPermutation(t *testing.T) {
 		})
 	}
 }
+
+func TestLongestConsecutive(t *testing.T) {
+	tests := []struct {
+		name string
+		nums []int
+		want int
+	}{
+		{
+			name: "standard unsorted sequence",
+			nums: []int{100, 4, 200, 1, 3, 2},
+			want: 4, // [1, 2, 3, 4]
+		},
+		{
+			name: "longer sequence with duplicates and zero",
+			nums: []int{0, 3, 7, 2, 5, 8, 4, 6, 0, 1},
+			want: 9, // [0, 1, 2, 3, 4, 5, 6, 7, 8]
+		},
+		{
+			name: "empty slice",
+			nums: []int{},
+			want: 0,
+		},
+		{
+			name: "single element",
+			nums: []int{42},
+			want: 1,
+		},
+		{
+			name: "all duplicates",
+			nums: []int{2, 2, 2, 2},
+			want: 1,
+		},
+		{
+			name: "negative numbers",
+			nums: []int{-2, -3, 0, -1, 5},
+			want: 4, // [-3, -2, -1, 0]
+		},
+		{
+			name: "no consecutive numbers",
+			nums: []int{10, 30, 20, 50},
+			want: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := longestConsecutive(tt.nums)
+			if got != tt.want {
+				t.Errorf("longestConsecutive(%v) = %d; want %d", tt.nums, got, tt.want)
+			}
+		})
+	}
+}
+

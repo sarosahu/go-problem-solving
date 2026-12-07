@@ -113,6 +113,32 @@ func TestFindOrder(t *testing.T) {
 			}
 		})
 	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findOrderR(tt.numCourses, tt.prerequisites)
+
+			if tt.wantEmpty {
+				if len(got) != 0 {
+					t.Errorf("findOrder() = %v; want empty slice due to cycle", got)
+				}
+				return
+			}
+
+			// Verify the output matches one of the acceptable valid orders
+			isValid := false
+			for _, validOrder := range tt.wantValid {
+				if reflect.DeepEqual(got, validOrder) {
+					isValid = true
+					break
+				}
+			}
+
+			if !isValid {
+				t.Errorf("findOrder() = %v; is not a valid topological sort. Expected one of: %v", got, tt.wantValid)
+			}
+		})
+	}
 }
 
 // TestQueue Unit tests your custom queue implementation to ensure components behave properly.
@@ -485,3 +511,272 @@ func TestValidTreeUsingDisjointSet(t *testing.T) {
 	}
 	fmt.Print("<--DONE\n")
 }
+
+func TestCountComponents(t *testing.T) {
+	tests := []struct {
+		name     string
+		n        int
+		edges    [][]int
+		expected int
+	}{
+		{
+			name:     "Standard two components",
+			n:        5,
+			edges:    [][]int{{0, 1}, {1, 2}, {3, 4}},
+			expected: 2,
+		},
+		{
+			name:     "Single fully connected component",
+			n:        5,
+			edges:    [][]int{{0, 1}, {1, 2}, {2, 3}, {3, 4}},
+			expected: 1,
+		},
+		{
+			name:     "No edges (all isolated nodes)",
+			n:        4,
+			edges:    [][]int{},
+			expected: 4,
+		},
+		{
+			name:     "Single node graph",
+			n:        1,
+			edges:    [][]int{},
+			expected: 1,
+		},
+		{
+			name:     "Empty graph (0 nodes)",
+			n:        0,
+			edges:    [][]int{},
+			expected: 0,
+		},
+		{
+			name:     "Graph with cycles and self-loops",
+			n:        4,
+			edges:    [][]int{{0, 1}, {1, 2}, {2, 0}, {3, 3}},
+			expected: 2,
+		},
+	}
+
+	/*
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := countComponentsDfs(tt.n, tt.edges)
+			if got != tt.expected {
+				t.Errorf("countComponentsDfs(%d, %v) = %d; want %d",
+					tt.n, tt.edges, got, tt.expected)
+			}
+		})
+	}
+	*/
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := countComponentsDfs2(tt.n, tt.edges)
+			if got != tt.expected {
+				t.Errorf("countComponentsDfs2(%d, %v) = %d; want %d",
+					tt.n, tt.edges, got, tt.expected)
+			}
+		})
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := countComponentsBfs(tt.n, tt.edges)
+			if got != tt.expected {
+				t.Errorf("countComponentsBfs(%d, %v) = %d; want %d",
+					tt.n, tt.edges, got, tt.expected)
+			}
+		})
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := countComponentsDisjointSet(tt.n, tt.edges)
+			if got != tt.expected {
+				t.Errorf("countComponentsDisjointSet(%d, %v) = %d; want %d",
+					tt.n, tt.edges, got, tt.expected)
+			}
+		})
+	}
+}
+
+func TestFindCheapestPrice(t *testing.T) {
+	tests := []struct {
+		name    string
+		n       int
+		flights [][]int
+		src     int
+		dst     int
+		k       int
+		want    int
+	}{
+		{
+			name:    "LeetCode Example 1 - Cheaper path with 1 stop",
+			n:       4,
+			flights: [][]int{{0, 1, 100}, {1, 2, 100}, {2, 0, 100}, {1, 3, 600}, {2, 3, 200}},
+			src:     0,
+			dst:     3,
+			k:       1,
+			want:    700, // 0 -> 1 -> 3 costs 700; 0 -> 1 -> 2 -> 3 costs 400 but takes 2 stops
+		},
+		{
+			name:    "LeetCode Example 2 - Direct vs 1 stop",
+			n:       3,
+			flights: [][]int{{0, 1, 100}, {1, 2, 100}, {0, 2, 500}},
+			src:     0,
+			dst:     2,
+			k:       1,
+			want:    200, // 0 -> 1 -> 2 costs 200 (1 stop <= k)
+		},
+		{
+			name:    "LeetCode Example 3 - Direct flight only (k=0)",
+			n:       3,
+			flights: [][]int{{0, 1, 100}, {1, 2, 100}, {0, 2, 500}},
+			src:     0,
+			dst:     2,
+			k:       0,
+			want:    500, // Must take direct flight 0 -> 2
+		},
+		{
+			name:    "Unreachable destination",
+			n:       4,
+			flights: [][]int{{0, 1, 100}, {1, 2, 100}},
+			src:     0,
+			dst:     3,
+			k:       2,
+			want:    -1,
+		},
+		{
+			name:    "Reachable but exceeds k stops",
+			n:       4,
+			flights: [][]int{{0, 1, 100}, {1, 2, 100}, {2, 3, 100}},
+			src:     0,
+			dst:     3,
+			k:       1,
+			want:    -1, // Requires 2 stops, only 1 allowed
+		},
+		{
+			name:    "Dijkstra trap - Cheaper initial hop leads to dead end / expensive path",
+			n:       4,
+			flights: [][]int{{0, 1, 1}, {0, 2, 5}, {1, 2, 1}, {2, 3, 1}},
+			src:     0,
+			dst:     3,
+			k:       1,
+			want:    6, // 0 -> 1 -> 2 -> 3 is cheaper (3) but takes 2 stops; 0 -> 2 -> 3 takes 1 stop (6)
+		},
+		{
+			name:    "Graph with cycle",
+			n:       3,
+			flights: [][]int{{0, 1, 100}, {1, 0, 100}, {1, 2, 200}},
+			src:     0,
+			dst:     2,
+			k:       3,
+			want:    300,
+		},
+		{
+			name:    "No flights available",
+			n:       3,
+			flights: [][]int{},
+			src:     0,
+			dst:     2,
+			k:       1,
+			want:    -1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findCheapestPriceBFS(tt.n, tt.flights, tt.src, tt.dst, tt.k)
+			if got != tt.want {
+				t.Errorf("findCheapestPrice() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := findCheapestPriceBFSI(tt.n, tt.flights, tt.src, tt.dst, tt.k)
+			if got != tt.want {
+				t.Errorf("findCheapestPrice() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestNetworkDelayTime(t *testing.T) {
+	tests := []struct {
+		name     string
+		times    [][]int
+		n        int
+		k        int
+		expected int
+	}{
+		{
+			name:     "LeetCode Example 1 - Standard Directed Graph",
+			times:    [][]int{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}},
+			n:        4,
+			k:        2,
+			expected: 2,
+		},
+		{
+			name:     "LeetCode Example 2 - Simple Two Nodes",
+			times:    [][]int{{1, 2, 1}},
+			n:        2,
+			k:        1,
+			expected: 1,
+		},
+		{
+			name:     "LeetCode Example 3 - Unreachable Node",
+			times:    [][]int{{1, 2, 1}},
+			n:        2,
+			k:        2,
+			expected: -1,
+		},
+		{
+			name:     "Single Node Network",
+			times:    [][]int{},
+			n:        1,
+			k:        1,
+			expected: 0,
+		},
+		{
+			name:     "Shorter Path Has More Hops (Tests Dijkstra Relaxation)",
+			times:    [][]int{{1, 2, 10}, {1, 3, 2}, {3, 2, 3}},
+			n:        3,
+			k:        1,
+			expected: 5, // Path 1->3->2 (cost 5) beats direct 1->2 (cost 10)
+		},
+		{
+			name:     "Graph with Cycle",
+			times:    [][]int{{1, 2, 1}, {2, 3, 2}, {3, 1, 1}, {3, 4, 3}},
+			n:        4,
+			k:        1,
+			expected: 6,
+		},
+		{
+			name:     "Zero Weight Edges",
+			times:    [][]int{{1, 2, 0}, {2, 3, 0}, {3, 4, 5}},
+			n:        4,
+			k:        1,
+			expected: 5,
+		},
+		{
+			name:     "Disconnected Component",
+			times:    [][]int{{1, 2, 1}, {3, 4, 1}},
+			n:        4,
+			k:        1,
+			expected: -1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			actual := networkDelayTime(tt.times, tt.n, tt.k)
+			if actual != tt.expected {
+				t.Errorf("networkDelayTime(%v, %d, %d) = %d; expected %d",
+					tt.times, tt.n, tt.k, actual, tt.expected)
+			}
+		})
+	}
+}
+
+

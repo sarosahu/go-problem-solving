@@ -35,3 +35,7 @@ func NewGraph(n int) *Graph {
 func (g *Graph) getNodes() []*Node {
 	return g.Nodes
 }
+
+func (g *Graph) GetNode(i int) *Node {
+	return g.Nodes[i]
+}

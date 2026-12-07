@@ -94,7 +94,45 @@ func topologicalOrderUtil(curr *Node, stack *Stack[int], states []State) bool {
     
     return cycleFound
 }
-// } First approach -- recursive 
+// } First approach -- recursive
+// { Refining the first approach --> more cleaner code
+func findOrderR(numCourses int, prerequisites [][]int) []int {
+    // Build adjacency list directly using integer IDs
+    adj := make([][]int, numCourses)
+    for _, pre := range prerequisites {
+        course, prereq := pre[0], pre[1]
+        adj[prereq] = append(adj[prereq], course)
+    }
+    states := make([]State, numCourses)
+    order := make([]int, numCourses)
+    // We need to fill the order from the end(idx)
+    idx := numCourses - 1
+
+    var hasCycle func(int) bool
+    hasCycle = func(curr int) bool {
+        states[curr] = Visiting
+
+        for _, next := range adj[curr] {
+            if states[next] == Visiting || states[next] == Unvisited && hasCycle(next) {
+                return true
+            }
+        }
+        states[curr] = Visited
+        order[idx] = curr
+        idx--
+        return false
+    }
+
+    for i := 0; i < numCourses; i++ {
+        if states[i] == Unvisited && hasCycle(i) {
+            return []int{}
+        }
+    }
+    return order
+}
+// } Refining the first approach <-- more cleaner code
+
+// }
 
 // { Second approach -- Kahn's algorithm
 func findOrderTopologicalOrderKahn(numCourses int, prerequisites [][]int) []int {
