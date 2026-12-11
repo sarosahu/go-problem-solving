@@ -49,7 +49,7 @@ func networkDelayTime(times [][]int, n int, k int) int {
     adj := make([][]NodeInfo, n)
     for _, info := range times {
         from, to, time := info[0], info[1], info[2]
-        adj[from - 1] = append(adj[from - 1], NodeInfo{id: to - 1, time: time})
+        adj[from - 1] = append(adj[from - 1], NodeInfo{id: to - 1, time: time,})
     }
 
 	pq := &PriorityQueue{

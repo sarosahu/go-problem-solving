@@ -779,4 +779,64 @@ func TestNetworkDelayTime(t *testing.T) {
 	}
 }
 
+func TestSecondMinimum(t *testing.T) {
+	tests := []struct {
+		name     string
+		n        int
+		edges    [][]int
+		time     int
+		change   int
+		expected int
+	}{
+		{
+			name:     "LeetCode Example 1: Graph with red light wait",
+			n:        5,
+			edges:    [][]int{{1, 2}, {1, 3}, {1, 4}, {3, 4}, {4, 5}},
+			time:     3,
+			change:   5,
+			expected: 13,
+		},
+		{
+			name:     "LeetCode Example 2: Single edge back-and-forth",
+			n:        2,
+			edges:    [][]int{{1, 2}},
+			time:     3,
+			change:   2,
+			expected: 11,
+		},
+		{
+			name:     "Two nodes without hitting red light",
+			n:        2,
+			edges:    [][]int{{1, 2}},
+			time:     1,
+			change:   10,
+			expected: 3, // 1 -> 2 (1m), 2 -> 1 (2m), 1 -> 2 (3m)
+		},
+		{
+			name:     "Exact signal transition boundary (arrive right as it turns red)",
+			n:        3,
+			edges:    [][]int{{1, 2}, {2, 3}},
+			time:     5,
+			change:   5,
+			expected: 35, // Fastest: 1->2 (5m, wait 5m) -> 3 (15m). Second: bounce 2->3->2->3 (30m)
+		},
+		{
+			name:     "Diamond graph with equal shortest paths",
+			n:        4,
+			edges:    [][]int{{1, 2}, {1, 3}, {2, 4}, {3, 4}},
+			time:     2,
+			change:   5,
+			expected: 12, // Both 1-2-4 and 1-3-4 take 4m; second min requires 4 edges -> 12m
+		},
+	}
 
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := secondMinimum(tc.n, tc.edges, tc.time, tc.change)
+			if got != tc.expected {
+				t.Errorf("secondMinimum(%d, %v, %d, %d) = %d; want %d",
+					tc.n, tc.edges, tc.time, tc.change, got, tc.expected)
+			}
+		})
+	}
+}
